@@ -12,6 +12,9 @@ export interface ClientConfig {
   /** Path prefix of the e-signature service (Concordia) on the same host:
    *  `/<clientId>/api/v5/concordia`. Defaults to clientId `aaanaapstg`. */
   esignClientId?: string;
+  /** Base URL the request context resolves paths against (the Playwright project's
+   *  `baseURL`). Only used to show the full URL of each call in the report. */
+  baseURL?: string;
   /** Observer for every exchange (decoded payloads). The fixture uses it to
    *  attach request/response to the Playwright report. */
   onExchange?: (x: ApiExchange) => void | Promise<void>;
@@ -20,7 +23,10 @@ export interface ClientConfig {
 export interface ApiExchange {
   seq: number;
   method: 'GET' | 'POST';
+  /** Path + query as requested, relative to the base URL. */
   url: string;
+  /** The full URL the call went to (origin + path + query). */
+  fullUrl: string;
   request?: unknown;
   status: number;
   durationMs: number;
@@ -44,7 +50,11 @@ export class AcquireApiClient {
 
   private async record(method: 'GET' | 'POST', url: string, request: unknown, status: number, startedAt: number, response: unknown) {
     if (!this.cfg.onExchange) return;
-    await this.cfg.onExchange({ seq: ++this.seq, method, url, request, status, durationMs: Date.now() - startedAt, response });
+    // The euid is a session credential: keep it out of the report.
+    const shown = url.replace(/([?&]euid=)[^&]*/, '$1<euid>');
+    // Paths start with '/', so they resolve against the base URL's origin.
+    const origin = this.cfg.baseURL ? new URL(this.cfg.baseURL).origin : '';
+    await this.cfg.onExchange({ seq: ++this.seq, method, url: shown, fullUrl: `${origin}${shown}`, request, status, durationMs: Date.now() - startedAt, response });
   }
 
   private path(name: 'questions' | 'application-data-model' | 'prefill-config' | 'variant-tags', extraQuery: Record<string, string> = {}) {

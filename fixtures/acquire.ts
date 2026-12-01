@@ -15,7 +15,7 @@ interface AcquireFixture {
 export const test = base.extend<{ acquire: AcquireFixture }>({
   // Boxed: the fixture's own setup (token fetch, client construction) is hidden
   // from the report's step tree; only journey steps and their API calls show.
-  acquire: [async ({ request }, use) => {
+  acquire: [async ({ request, baseURL }, use) => {
     const catalog = new Catalog();
     const auth = process.env.NAAP_TOKEN_URL
       ? new CognitoAuth({
@@ -30,14 +30,19 @@ export const test = base.extend<{ acquire: AcquireFixture }>({
       language: process.env.NAAP_LANGUAGE ?? 'en-US',
       esignClientId: process.env.NAAP_ESIGN_CLIENT_ID,
       auth,
+      baseURL,
       // One attachment per API call, visible under the test in the HTML report:
-      //   "03 POST /api/questions next_page -> 200 (1.2s)" with decoded request + response.
+      //   "03 POST /api/questions next_page -> 200 (1.2s)" with the full URL and the
+      //   decoded request + response.
       onExchange: async (x: ApiExchange) => {
         const event = (x.request as any)?.event_type ? ` ${(x.request as any).event_type}` : '';
         const name = `${String(x.seq).padStart(2, '0')} ${x.method} ${x.url.split('?')[0]}${event} -> ${x.status} (${(x.durationMs / 1000).toFixed(1)}s)`;
         await base.info().attach(name, {
           contentType: 'application/json',
-          body: JSON.stringify({ request: x.request, response: x.response }, null, 2),
+          body: JSON.stringify({
+            method: x.method, url: x.fullUrl, status: x.status, durationMs: x.durationMs,
+            request: x.request, response: x.response,
+          }, null, 2),
         });
       },
     });

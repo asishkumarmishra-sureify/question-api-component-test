@@ -1,5 +1,5 @@
 {
-  "_comment": "NAAP product journey (NAAP Product Quote + NAAP Product Application), role Agent, started from the agent panel. Answers by sureify_id, option labels for choices, a list of labels for multi-selects, a list of rows for list questions (beneficiaries). No UUIDs. Formats the server enforces: dates MM/DD/YYYY, SSN NNN-NN-NNNN, phone (NNN) NNN-NNNN. Profile: California resident, not a AAA member, employed, insured is also owner and payor, one primary and one contingent beneficiary at 100% each, no existing insurance, clean health answers, no secondary addressee, direct bill. `pages` is keyed by breadcrumb title in journey order. Owner name and address repeat the insured values because the server requires them even when the insured is the owner (the eApp copies them in the browser). HIV Testing Consent is continued with no answers: its fields are optional for California.",
+  "_comment": "NAAP product journey (NAAP Product Quote + NAAP Product Application), role Agent, started from the agent panel. Answers by sureify_id, option labels for choices, a list of labels for multi-selects, a list of rows for list questions (beneficiaries). No UUIDs. Formats the server enforces: dates MM/DD/YYYY, SSN NNN-NN-NNNN, phone (NNN) NNN-NNNN. Profile: California resident, not a AAA member, employed, insured is also owner and payor, one primary and one contingent beneficiary at 100% each, no existing insurance, clean health answers, no secondary addressee, direct bill. `pages` is keyed by breadcrumb title in journey order. Owner name and address repeat the insured values because the server requires them even when the insured is the owner (the eApp copies them in the browser). HIV Testing Consent is continued with no answers: its fields are optional for California. ExtInsurance.ReadAloud (\"No\") is left out of Existing Insurance: on live stg it is asked only when ExtInsurance.PendingInsurance and ExtInsurance.ReplaceInsurance are both Yes, so the server drops it for this profile.",
   "agent": {
     "agentName": "Test Agent",
     "agentEmail": "test.agent@example.com",
@@ -45,7 +45,7 @@
       "Insured.AlternateIdNumber": "D1234567",
       "Insured.DeclinedForInsurance": "No",
       "Insured.IsEmployed": "Yes",
-      "Insured.Occupation": "Accountant",
+      "Insfured.Occupation": "Accountant",
       "Insured.AnnualIncome": "85000",
       "Insured.NetWorth": "95000",
       "Insured.TravelOutsideUS": "No"
@@ -85,8 +85,7 @@
       "ExtInsurance.ReplaceInsurance": "No",
       "ExtInsurance.IsFinanced": "No",
       "ExtInsurance.IsSold": "No",
-      "RelatedApplication.KeptTogether": "No",
-      "ExtInsurance.ReadAloud": "No"
+      "RelatedApplication.KeptTogether": "No"
     },
     "Proposed Insured Health Information": {
       "Insured.NicotineUsage": "Never",
